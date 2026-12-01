@@ -4,6 +4,7 @@
 #### Changes from app9.py : Nuvama Input File Format Changed
 #### Changes from app10.py : Adding Email Alert Option to Share Reports
 #### Changes from app11.py : Developer Alert Layer Addition
+#### Changes from app12.py : Also read Security in/ Security out from transaction sheet and consider it as Buy / Sell for tagging
 
 
 import io
