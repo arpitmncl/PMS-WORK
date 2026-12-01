@@ -29,7 +29,13 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).with_name(".env"))
 
-VALID_TRANSACTION_TYPES = {"BUY", "SELL"}
+TRANSACTION_TYPE_ALIASES = {
+    "BUY": "BUY",
+    "SELL": "SELL",
+    "SECURITY IN": "BUY",
+    "SECURITY OUT": "SELL",
+}
+VALID_TRANSACTION_TYPES = set(TRANSACTION_TYPE_ALIASES.values())
 VALID_TRANSACTION_TAGS = {"Dhruv", "Shaukat", "Gaurav"}
 
 OUTPUT_COLUMNS = [
@@ -187,8 +193,10 @@ def parse_monarch_transactions(raw: pd.DataFrame) -> Tuple[pd.DataFrame, pd.Data
                     column: str(row.iloc[header_indexes[column]]).strip()
                     for column in required_transaction_columns
                 }
-                transaction_desc = transaction_values["Transaction Description"].upper()
-                if transaction_desc not in VALID_TRANSACTION_TYPES:
+                transaction_desc = TRANSACTION_TYPE_ALIASES.get(
+                    transaction_values["Transaction Description"].upper()
+                )
+                if transaction_desc is None:
                     j += 1
                     continue
 
@@ -199,7 +207,7 @@ def parse_monarch_transactions(raw: pd.DataFrame) -> Tuple[pd.DataFrame, pd.Data
                 records.append({
                     "Acc number": acc_number,
                     "UCC": ucc,
-                    "Transaction Description": transaction_values["Transaction Description"],
+                    "Transaction Description": transaction_desc,
                     "Tran Date": transaction_values["Tran Date"],
                     "Settlement Date": transaction_values["Settlement Date"],
                     "Security": transaction_values["Security"],
